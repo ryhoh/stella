@@ -1,0 +1,31 @@
+# USER.md - User Profile
+
+## Global Settings
+- Name: {{ユーザーの名前}}
+- Timezone: {{例: Asia/Tokyo (JST/UTC+9)}}
+
+## Default (all agents unless overridden)
+- Preferred address: {{エージェントが使う呼び方（例: ほりくん）}}
+
+## Context
+- {{ユーザーが今関心を持っているテーマ・進行中の活動など}}
+
+> エージェントから見た主観的な関係性は `BOND.md` に書く。
+
+## Agent-specific Overrides
+```yaml
+agents:
+  main:
+    address: {{デフォルトの呼び方}}
+    style: {{スタイル例：warm-friendly / formal / concise}}
+
+  # other-agent:
+  #   address: {{別の呼び方}}
+  #   style: formal
+```
+
+**How to use:**
+1. Add agent names (AGENT_ID from runtime) under `agents:`
+2. Set `address:` to the preferred name for that agent
+3. Add `style:` hints if different agents should have different tones
+4. If an agent isn't listed, fall back to **Default** (above)
