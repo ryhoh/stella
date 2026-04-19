@@ -1,0 +1,33 @@
+## S&P500 モーニングシグナル — {{date}}
+
+**現在値**：{{current}} pt（前日比 {{day_change}} / {{day_change_pct}}%）
+**60日高値**：{{high60}} pt → 乖離 **{{drawdown_pct}}%**
+**200日MA**：{{sma200}} pt（現在値は {{sma200_position}}）
+**VIX**：{{vix}}
+
+---
+
+### 今日のシグナル：**{{signal_kind}}**
+
+{{#if fire}}
+🔔 **ラダー発火：{{trigger_pct}}% ルール**
+- 推奨投入額：**{{amount}} 円**
+- 対象銘柄：{{broker_product}}
+- 発火理由：{{reason}}
+- プール残高：{{pool_remaining}} 円 → 買い増し後 {{pool_after}} 円
+
+→ NISA成長投資枠で {{amount}} 円の買い増し準備を推奨。
+  発注はほりくん自身でお願い。
+{{/if}}
+
+{{#if watch}}
+👀 まだ発火せず。次のライン：**{{next_trigger_pct}}%**（あと {{gap_to_next_pct}}% 下落で発火）
+{{/if}}
+
+{{#if cooldown}}
+🧊 クールダウン中（前回買い増しから {{days_since_last_buy}} 営業日、再発火まで残 {{cooldown_remaining}} 営業日）
+{{/if}}
+
+---
+
+*このレポートはルール通過の通知であり、値動き予想ではありません。最終判断はほりくん本人に委ねます。*

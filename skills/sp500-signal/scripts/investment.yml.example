@@ -1,0 +1,24 @@
+# .private/investment.yml のテンプレート
+# このファイルをコピーして .private/investment.yml を作り、実数値を埋めてください
+# .private/ は .gitignore 済みなので、この中身は git に載りません
+
+pool_total: 500000                  # 余剰資金プール（円）
+ticker: "^GSPC"                     # 監視対象（S&P500指数）
+broker_product: "eMAXIS Slim S&P500"  # 実際に買い付ける銘柄
+
+# 買い増しラダー：高値からの乖離率(%) で発火
+# trigger は負の値で深い順に並べること
+ladder:
+  - trigger: -7
+    amount: 100000
+    confirm_days: 2                 # 2営業日連続で条件成立を要求
+  - trigger: -12
+    amount: 100000
+  - trigger: -18
+    amount: 150000
+  - trigger: -25
+    amount: 150000
+    vix_override: 40                # もしくは VIX >= 40 でも強化発火
+
+cooldown_days: 10                   # 買い増し後、次の発火まで最低10営業日
+reset_on: "new_all_time_high"       # 新高値でプール復活
