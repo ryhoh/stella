@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Stella pre-commit: main ブランチへの private 内容流入を検査
+# 仕様: knowledge/stella-architecture.md §8.4
+# - main ブランチの場合、staging に agents/, *.local.md, workspace/ が含まれていたら reject
+#   ただし workspace/.gitkeep は許可例外
+# - daily ブランチでは制限なし
+
+set -euo pipefail
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
+
+if [ "$branch" != "main" ]; then
+  exit 0
+fi
+
+forbidden=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '^(agents/|.*\.local\.md$|workspace/)' \
+  | grep -v -E '^workspace/\.gitkeep$' \
+  || true)
+
+if [ -n "$forbidden" ]; then
+  {
+    echo "pre-commit reject: main ブランチに private 内容が含まれています"
+    echo ""
+    echo "以下のファイルは main では追跡しない方針です:"
+    echo "$forbidden" | sed 's/^/  - /'
+    echo ""
+    echo "private 内容は daily ブランチに commit してください。"
+    echo "  git checkout daily"
+  } >&2
+  exit 1
+fi
+
+exit 0

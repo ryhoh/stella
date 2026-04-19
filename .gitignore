@@ -1,0 +1,20 @@
+# Claude Code runtime（プロジェクト .claude/ は gitignore 対象）
+.claude/
+
+# workspace: 本体は非追跡、.gitkeep のみ tracking
+# 仕様: knowledge/stella-architecture.md §10.7
+workspace/*
+!workspace/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log

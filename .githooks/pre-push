@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Stella pre-push: upstream (public stella) への push を保護
+# 仕様: knowledge/stella-architecture.md §8.4
+# - upstream 判定: remote 名 == "upstream" または remote URL == stella.public-url
+# - 許可パターン: local=refs/heads/main, remote=refs/heads/feature/<任意>
+# - タグ push (refs/tags/*) は reject
+# - upstream 以外 (origin ほか) への push は制限なし
+
+set -euo pipefail
+
+remote_name="${1:-}"
+remote_url="${2:-}"
+
+public_url="$(git config --get stella.public-url 2>/dev/null || true)"
+
+is_upstream="no"
+if [ "$remote_name" = "upstream" ]; then
+  is_upstream="yes"
+elif [ -n "$public_url" ] && [ "$remote_url" = "$public_url" ]; then
+  is_upstream="yes"
+fi
+
+if [ "$is_upstream" != "yes" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # タグ push は reject
+  if [[ "$local_ref" == refs/tags/* ]] || [[ "$remote_ref" == refs/tags/* ]]; then
+    {
+      echo "pre-push reject: upstream へのタグ push は本仕様で許可していません"
+      echo "  received: $local_ref -> $remote_ref"
+    } >&2
+    exit 1
+  fi
+
+  # 許可: local=refs/heads/main, remote=refs/heads/feature/<任意>
+  if [ "$local_ref" = "refs/heads/main" ] && [[ "$remote_ref" =~ ^refs/heads/feature/.+ ]]; then
+    continue
+  fi
+
+  {
+    echo "pre-push reject: upstream へは main -> feature/<任意> の PR 元 push のみ許可"
+    echo "  received: $local_ref -> $remote_ref"
+    echo ""
+    echo "還元フロー (knowledge/stella-architecture.md §8.3) に従ってください。"
+  } >&2
+  exit 1
+done
+
+exit 0
